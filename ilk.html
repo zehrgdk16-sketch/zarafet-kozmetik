@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personel Yönetim Paneli</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --danger-hover: #fecaca;
+      --success: #166534;
+      --success-soft: #dcfce7;
+      --warning: #854d0e;
+      --warning-soft: #fef9c3;
+      --info: #1e40af;
+      --info-soft: #dbeafe;
+      --purple: #6d28d9;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 12px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #263449;
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.18);
+      --danger-hover: rgba(239, 68, 68, 0.28);
+      --success: #4ade80;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --warning: #facc15;
+      --warning-soft: rgba(234, 179, 8, 0.18);
+      --info: #93c5fd;
+      --info-soft: rgba(59, 130, 246, 0.22);
+      --purple: #c4b5fd;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 32px 16px 64px;
+      transition: background-color 0.2s, color 0.2s;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--surface);
+      padding: 28px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    /* Üst Başlık */
+    .ust-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .baslik-grup h1 {
+      font-size: 26px;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .aciklama {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .ust-aksiyonlar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* İstatistik Kartları */
+    .istatistik-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .istatistik-kart {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .istatistik-etiket {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+    }
+
+    .istatistik-deger {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .istatistik-alt {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .istatistik-kart.aktif-kart .istatistik-deger { color: var(--success); }
+    .istatistik-kart.izinli-kart .istatistik-deger { color: var(--warning); }
+    .istatistik-kart.uzaktan-kart .istatistik-deger { color: var(--info); }
+    .istatistik-kart.maas-kart .istatistik-deger { color: var(--purple); }
+
+    /* Form Kartı */
+    .form-karti {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .form-baslik {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+
+    .form-grubu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .form-alan {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-alan label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .form-buton-hucre {
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .form-buton-hucre button {
+      width: 100%;
+      height: 40px;
+    }
+
+    input, select {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+      height: 40px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    /* Butonlar */
+    button {
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s, opacity 0.18s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-birincil {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 10px 16px;
+    }
+
+    .btn-birincil:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-ikincil {
+      background-color: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+
+    .btn-ikincil:hover {
+      background-color: var(--border);
+    }
+
+    .btn-duzenle {
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    .btn-duzenle:hover {
+      opacity: 0.85;
+    }
+
+    .btn-sil {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    .btn-sil:hover {
+      background-color: var(--danger-hover);
+    }
+
+    /* Arama ve Filtre Çubuğu */
+    .filtre-cubugu {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .sonuc-bilgisi {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Tablo */
+    .tablo-sarici {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background-color: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    th.siralanabilir {
+      cursor: pointer;
+    }
+
+    th.siralanabilir:hover {
+      color: var(--text);
+    }
+
+    .siralama-oku {
+      display: inline-block;
+      margin-left: 4px;
+      opacity: 0.6;
+    }
+
+    tbody tr:hover {
+      background-color: var(--surface-alt);
+    }
+
+    /* Personel Hücresi (Avatar + Ad + E-posta) */
+    .personel-hucre {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .personel-ad {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .personel-alt {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .departman-etiket {
+      display: inline-block;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .maas-deger {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tarih-ana {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tarih-kidem {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Durum Etiketleri */
+    .durum {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+      transition: transform 0.12s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .durum:hover {
+      opacity: 0.85;
+      transform: translateY(-1px);
+    }
+
+    .durum-nokta {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .durum.aktif {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .durum.izinli {
+      background-color: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .durum.uzaktan {
+      background-color: var(--info-soft);
+      color: var(--info);
+    }
+
+    .islem-grubu {
+      display: flex;
+      gap: 6px;
+    }
+
+    .bos-durum {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+    }
+
+    /* Düzenleme Modalı */
+    .modal-arkaplan {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-arkaplan.acik {
+      display: flex;
+    }
+
+    .modal-kutu {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 500px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-baslik {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-alan {
+      margin-bottom: 12px;
+    }
+
+    .modal-grid .modal-alan {
+      margin-bottom: 0;
+    }
+
+    .modal-alan label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .modal-aksiyon {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    /* Bildirim (Toast) */
+    .toast-alani {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1100;
+    }
+
+    .toast {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: yukariGel 0.2s ease-out;
+    }
+
+    body.dark .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast-geri-al {
+      background: transparent;
+      color: #60a5fa;
+      padding: 2px 6px;
+      font-size: 13px;
+      text-decoration: underline;
+    }
+
+    body.dark .toast-geri-al {
+      color: #2563eb;
+    }
+
+    @keyframes yukariGel {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 18px;
+      }
+
+      .filtre-cubugu {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Üst Başlık -->
+    <div class="ust-bar">
+      <div class="baslik-grup">
+        <h1>Personel Yönetim Paneli</h1>
+        <p class="aciklama">Personel bilgilerini, maaş ve işe giriş tarihlerini takip et; CSV veya JSON olarak yedekle.</p>
+      </div>
+      <div class="ust-aksiyonlar">
+        <button class="btn-ikincil" id="maasGizleBtn" onclick="maasGorunurlukDegistir()" title="Maaş bilgilerini gizle veya göster">Maaşları Gizle</button>
+        <button class="btn-ikincil" onclick="csvDisaAktar()" title="Filtrelenmiş listeyi Excel uyumlu CSV olarak indir">CSV İndir</button>
+        <button class="btn-ikincil" onclick="jsonYedekle()" title="Tüm personel verilerini JSON dosyası olarak yedekle">JSON Yedekle</button>
+        <button class="btn-ikincil" onclick="document.getElementById('jsonDosyaInput').click()" title="Daha önce alınan JSON yedeğini geri yükle">JSON İçe Aktar</button>
+        <input type="file" id="jsonDosyaInput" accept=".json,application/json" style="display: none;" onchange="jsonIceAktar(event)">
+        <button class="btn-ikincil" id="temaBtn" onclick="temaDegistir()">Karanlık Mod</button>
+      </div>
+    </div>
+
+    <!-- İstatistik Kartları -->
+    <div class="istatistik-grid">
+      <div class="istatistik-kart">
+        <span class="istatistik-etiket">Toplam Personel</span>
+        <span class="istatistik-deger" id="statToplam">0</span>
+        <span class="istatistik-alt" id="statDepartmanSayisi">0 departman</span>
+      </div>
+      <div class="istatistik-kart aktif-kart">
+        <span class="istatistik-etiket">Aktif</span>
+        <span class="istatistik-deger" id="statAktif">0</span>
+        <span class="istatistik-alt">Ofiste / Görevde</span>
+      </div>
+      <div class="istatistik-kart uzaktan-kart">
+        <span class="istatistik-etiket">Uzaktan</span>
+        <span class="istatistik-deger" id="statUzaktan">0</span>
+        <span class="istatistik-alt">Uzaktan çalışma</span>
+      </div>
+      <div class="istatistik-kart izinli-kart">
+        <span class="istatistik-etiket">İzinli</span>
+        <span class="istatistik-deger" id="statIzinli">0</span>
+        <span class="istatistik-alt">İzinde</span>
+      </div>
+      <div class="istatistik-kart maas-kart">
+        <span class="istatistik-etiket">Toplam Aylık Maaş</span>
+        <span class="istatistik-deger" id="statToplamMaas">₺0</span>
+        <span class="istatistik-alt" id="statOrtalamaMaas">Ort: ₺0</span>
+      </div>
+    </div>
+
+    <!-- Yeni Personel Ekleme Formu -->
+    <form class="form-karti" id="ekleFormu" onsubmit="personelEkle(event)">
+      <div class="form-baslik">Yeni Personel Ekle</div>
+      <div class="form-grubu">
+        <div class="form-alan">
+          <label for="adSoyad">Ad Soyad *</label>
+          <input type="text" id="adSoyad" placeholder="Örn: Zehra Çelik" required>
+        </div>
+        <div class="form-alan">
+          <label for="departman">Departman *</label>
+          <input type="text" id="departman" placeholder="Örn: Yazılım" list="departmanOnerileri" required>
+          <datalist id="departmanOnerileri"></datalist>
+        </div>
+        <div class="form-alan">
+          <label for="unvan">Ünvan</label>
+          <input type="text" id="unvan" placeholder="Örn: Frontend Uzmanı">
+        </div>
+        <div class="form-alan">
+          <label for="eposta">E-posta</label>
+          <input type="email" id="eposta" placeholder="ornek@sirket.com">
+        </div>
+        <div class="form-alan">
+          <label for="baslangicTarihi">İşe Giriş Tarihi</label>
+          <input type="date" id="baslangicTarihi">
+        </div>
+        <div class="form-alan">
+          <label for="maas">Maaş (₺)</label>
+          <input type="number" id="maas" placeholder="Örn: 55000" min="0" step="500">
+        </div>
+        <div class="form-alan">
+          <label for="durum">Durum</label>
+          <select id="durum">
+            <option value="Aktif">Aktif</option>
+            <option value="Uzaktan">Uzaktan</option>
+            <option value="İzinli">İzinli</option>
+          </select>
+        </div>
+        <div class="form-buton-hucre">
+          <button type="submit" class="btn-birincil">+ Personel Ekle</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Arama ve Filtreleme -->
+    <div class="filtre-cubugu">
+      <input type="text" id="aramaInput" placeholder="İsim, departman, ünvan veya e-posta ara..." oninput="tabloyuCiz()">
+      <select id="departmanFiltre" onchange="tabloyuCiz()">
+        <option value="Hepsi">Tüm Departmanlar</option>
+      </select>
+      <select id="durumFiltre" onchange="tabloyuCiz()">
+        <option value="Hepsi">Tüm Durumlar</option>
+        <option value="Aktif">Aktif</option>
+        <option value="Uzaktan">Uzaktan</option>
+        <option value="İzinli">İzinli</option>
+      </select>
+      <button class="btn-ikincil" onclick="filtreleriTemizle()">Temizle</button>
+    </div>
+
+    <div class="sonuc-bilgisi">
+      <span id="sonucMetni">Gösterilen: 0 personel</span>
+      <span>İpucu: Sütun başlıklarına tıklayarak sıralayabilir, durum etiketine tıklayarak durumu değiştirebilirsin.</span>
+    </div>
+
+    <!-- Personel Tablosu -->
+    <div class="tablo-sarici">
+      <table>
+        <thead>
+          <tr>
+            <th class="siralanabilir" onclick="sirala('ad')">
+              Personel <span class="siralama-oku" id="ok-ad"></span>
+            </th>
+            <th class="siralanabilir" onclick="sirala('departman')">
+              Departman <span class="siralama-oku" id="ok-departman"></span>
+            </th>
+            <th class="siralanabilir" onclick="sirala('unvan')">
+              Ünvan <span class="siralama-oku" id="ok-unvan"></span>
+            </th>
+            <th class="siralanabilir" onclick="sirala('baslangicTarihi')">
+              İşe Giriş <span class="siralama-oku" id="ok-baslangicTarihi"></span>
+            </th>
+            <th class="siralanabilir" onclick="sirala('maas')">
+              Maaş <span class="siralama-oku" id="ok-maas"></span>
+            </th>
+            <th class="siralanabilir" onclick="sirala('durum')">
+              Durum <span class="siralama-oku" id="ok-durum"></span>
+            </th>
+            <th>İşlemler</th>
+          </tr>
+        </thead>
+        <tbody id="personelTablosu"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Düzenleme Modalı -->
+  <div class="modal-arkaplan" id="duzenleModal" onclick="modalArkaPlanTikla(event)">
+    <div class="modal-kutu">
+      <div class="modal-baslik">Personel Bilgilerini Düzenle</div>
+      <form onsubmit="duzenlemeKaydet(event)">
+        <input type="hidden" id="duzenleId">
+        <div class="modal-alan">
+          <label for="duzenleAd">Ad Soyad *</label>
+          <input type="text" id="duzenleAd" required>
+        </div>
+        <div class="modal-grid" style="margin-bottom: 12px;">
+          <div class="modal-alan">
+            <label for="duzenleDepartman">Departman *</label>
+            <input type="text" id="duzenleDepartman" list="departmanOnerileri" required>
+          </div>
+          <div class="modal-alan">
+            <label for="duzenleUnvan">Ünvan</label>
+            <input type="text" id="duzenleUnvan" placeholder="Örn: Kıdemli Uzman">
+          </div>
+        </div>
+        <div class="modal-alan">
+          <label for="duzenleEposta">E-posta</label>
+          <input type="email" id="duzenleEposta" placeholder="ornek@sirket.com">
+        </div>
+        <div class="modal-grid" style="margin-bottom: 12px;">
+          <div class="modal-alan">
+            <label for="duzenleTarih">İşe Giriş Tarihi</label>
+            <input type="date" id="duzenleTarih">
+          </div>
+          <div class="modal-alan">
+            <label for="duzenleMaas">Maaş (₺)</label>
+            <input type="number" id="duzenleMaas" min="0" step="500" placeholder="Örn: 55000">
+          </div>
+        </div>
+        <div class="modal-alan">
+          <label for="duzenleDurum">Durum</label>
+          <select id="duzenleDurum">
+            <option value="Aktif">Aktif</option>
+            <option value="Uzaktan">Uzaktan</option>
+            <option value="İzinli">İzinli</option>
+          </select>
+        </div>
+        <div class="modal-aksiyon">
+          <button type="button" class="btn-ikincil" onclick="modalKapat()">İptal</button>
+          <button type="submit" class="btn-birincil">Değişiklikleri Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bildirim Alanı -->
+  <div class="toast-alani" id="toastAlani"></div>
+
+  <script>
+    const DURUM_SIRASI = ["Aktif", "Uzaktan", "İzinli"];
+    const AVATAR_RENKLERI = ["#2563eb", "#7c3aed", "#0891b2", "#059669", "#d97706", "#db2777", "#4f46e5"];
+
+    const varsayilanPersoneller = [
+      {
+        id: 1,
+        ad: "Zehra Çelik",
+        departman: "Yazılım Geliştirme",
+        unvan: "Frontend Geliştirici",
+        eposta: "zehra.celik@sirket.com",
+        baslangicTarihi: "2024-03-15",
+        maas: 65000,
+        durum: "Aktif"
+      },
+      {
+        id: 2,
+        ad: "Ahmet Yılmaz",
+        departman: "Teknik Destek",
+        unvan: "Sistem Uzmanı",
+        eposta: "ahmet.yilmaz@sirket.com",
+        baslangicTarihi: "2023-09-01",
+        maas: 52000,
+        durum: "İzinli"
+      },
+      {
+        id: 3,
+        ad: "Elif Demir",
+        departman: "İnsan Kaynakları",
+        unvan: "İK Uzmanı",
+        eposta: "elif.demir@sirket.com",
+        baslangicTarihi: "2025-01-10",
+        maas: 48000,
+        durum: "Uzaktan"
+      }
+    ];
+
+    let siralama = { alan: "ad", yon: "asc" };
+    let sonSilinen = null;
+    let maaslarGizli = localStorage.getItem("maaslarGizli") === "true";
+
+    function personelNormalize(p, indeks = 0) {
+      const maasSayi = p.maas !== "" && p.maas !== null && p.maas !== undefined && !isNaN(Number(p.maas))
+        ? Math.max(0, Number(p.maas))
+        : null;
+
+      return {
+        id: typeof p.id === "number" && !isNaN(p.id) ? p.id : Date.now() + indeks,
+        ad: String(p.ad || "").trim(),
+        departman: String(p.departman || "").trim(),
+        unvan: String(p.unvan || "").trim(),
+        eposta: String(p.eposta || "").trim(),
+        baslangicTarihi: typeof p.baslangicTarihi === "string" ? p.baslangicTarihi.trim() : "",
+        maas: maasSayi,
+        durum: DURUM_SIRASI.includes(p.durum) ? p.durum : "Aktif"
+      };
+    }
+
+    function verileriYukle() {
+      try {
+        const kayitli = JSON.parse(localStorage.getItem("personeller"));
+        if (Array.isArray(kayitli)) {
+          return kayitli.map((p, idx) => personelNormalize(p, idx));
+        }
+      } catch (e) {
+        // Bozuk veri varsa varsayılanlarla başla
+      }
+      return varsayilanPersoneller.map((p, idx) => personelNormalize(p, idx));
+    }
+
+    let personeller = verileriYukle();
+
+    function kaydet() {
+      localStorage.setItem("personeller", JSON.stringify(personeller));
+    }
+
+    function guvenliMetin(metin) {
+      return String(metin ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function paraFormatla(tutar) {
+      if (tutar === null || tutar === undefined || isNaN(tutar)) return "—";
+      if (maaslarGizli) return "••••••";
+      return new Intl.NumberFormat("tr-TR", {
+        style: "currency",
+        currency: "TRY",
+        maximumFractionDigits: 0
+      }).format(tutar);
+    }
+
+    function tarihFormatla(isoTarih) {
+      if (!isoTarih || !/^\d{4}-\d{2}-\d{2}$/.test(isoTarih)) return "";
+      const [yil, ay, gun] = isoTarih.split("-");
+      return `${gun}.${ay}.${yil}`;
+    }
+
+    function kidemHesapla(isoTarih) {
+      if (!isoTarih || !/^\d{4}-\d{2}-\d{2}$/.test(isoTarih)) return "";
+      const [yil, ay, gun] = isoTarih.split("-").map(Number);
+      const baslangic = new Date(yil, ay - 1, gun);
+      const bugun = new Date();
+      if (baslangic > bugun) return "Yakında başlayacak";
+
+      let toplamAy = (bugun.getFullYear() - baslangic.getFullYear()) * 12 + (bugun.getMonth() - baslangic.getMonth());
+      if (bugun.getDate() < baslangic.getDate()) toplamAy -= 1;
+
+      if (toplamAy < 1) return "Yeni başladı";
+      const yillar = Math.floor(toplamAy / 12);
+      const aylar = toplamAy % 12;
+
+      if (yillar > 0 && aylar > 0) return `${yillar} yıl ${aylar} ay`;
+      if (yillar > 0) return `${yillar} yıl`;
+      return `${aylar} ay`;
+    }
+
+    function basHarfler(ad) {
+      const parcalar = ad.trim().split(/\s+/).filter(Boolean);
+      if (parcalar.length === 0) return "?";
+      if (parcalar.length === 1) return parcalar[0].slice(0, 2).toLocaleUpperCase("tr-TR");
+      return (parcalar[0][0] + parcalar[parcalar.length - 1][0]).toLocaleUpperCase("tr-TR");
+    }
+
+    function avatarRengi(metin) {
+      let toplam = 0;
+      for (let i = 0; i < metin.length; i++) {
+        toplam += metin.charCodeAt(i);
+      }
+      return AVATAR_RENKLERI[toplam % AVATAR_RENKLERI.length];
+    }
+
+    function bildirimGoster(mesaj, geriAlCallback = null) {
+      const alan = document.getElementById("toastAlani");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+
+      const yazi = document.createElement("span");
+      yazi.textContent = mesaj;
+      toast.appendChild(yazi);
+
+      if (geriAlCallback) {
+        const btn = document.createElement("button");
+        btn.className = "toast-geri-al";
+        btn.textContent = "Geri Al";
+        btn.onclick = () => {
+          geriAlCallback();
+          toast.remove();
+        };
+        toast.appendChild(btn);
+      }
+
+      alan.appendChild(toast);
+      setTimeout(() => {
+        if (toast.isConnected) toast.remove();
+      }, 5000);
+    }
+
+    function personelEkle(event) {
+      event.preventDefault();
+
+      const adInput = document.getElementById("adSoyad");
+      const depInput = document.getElementById("departman");
+      const unvanInput = document.getElementById("unvan");
+      const epostaInput = document.getElementById("eposta");
+      const tarihInput = document.getElementById("baslangicTarihi");
+      const maasInput = document.getElementById("maas");
+      const durumInput = document.getElementById("durum");
+
+      const ad = adInput.value.trim();
+      const departman = depInput.value.trim();
+
+      if (!ad || !departman) {
+        bildirimGoster("Lütfen Ad Soyad ve Departman alanlarını doldurun.");
+        return;
+      }
+
+      const yeniPersonel = personelNormalize({
+        id: Date.now(),
+        ad,
+        departman,
+        unvan: unvanInput.value,
+        eposta: epostaInput.value,
+        baslangicTarihi: tarihInput.value,
+        maas: maasInput.value,
+        durum: durumInput.value
+      });
+
+      personeller.unshift(yeniPersonel);
+
+      kaydet();
+      departmanSecenekleriniGuncelle();
+      tabloyuCiz();
+
+      document.getElementById("ekleFormu").reset();
+      adInput.focus();
+      bildirimGoster(`${ad} listeye eklendi.`);
+    }
+
+    function durumDegistir(id) {
+      let yeniDurum = "";
+      personeller = personeller.map(p => {
+        if (p.id === id) {
+          const siradakiIndex = (DURUM_SIRASI.indexOf(p.durum) + 1) % DURUM_SIRASI.length;
+          yeniDurum = DURUM_SIRASI[siradakiIndex];
+          return { ...p, durum: yeniDurum };
+        }
+        return p;
+      });
+      kaydet();
+      tabloyuCiz();
+      if (yeniDurum) {
+        bildirimGoster(`Durum "${yeniDurum}" olarak güncellendi.`);
+      }
+    }
+
+    function personelSil(id) {
+      const indeks = personeller.findIndex(p => p.id === id);
+      if (indeks === -1) return;
+
+      const silinen = personeller[indeks];
+      sonSilinen = { veri: silinen, indeks };
+
+      personeller.splice(indeks, 1);
+      kaydet();
+      departmanSecenekleriniGuncelle();
+      tabloyuCiz();
+
+      bildirimGoster(`${silinen.ad} silindi.`, () => {
+        if (!sonSilinen) return;
+        personeller.splice(sonSilinen.indeks, 0, sonSilinen.veri);
+        sonSilinen = null;
+        kaydet();
+        departmanSecenekleriniGuncelle();
+        tabloyuCiz();
+        bildirimGoster("Silme işlemi geri alındı.");
+      });
+    }
+
+    function duzenleAc(id) {
+      const personel = personeller.find(p => p.id === id);
+      if (!personel) return;
+
+      document.getElementById("duzenleId").value = personel.id;
+      document.getElementById("duzenleAd").value = personel.ad;
+      document.getElementById("duzenleDepartman").value = personel.departman;
+      document.getElementById("duzenleUnvan").value = personel.unvan;
+      document.getElementById("duzenleEposta").value = personel.eposta;
+      document.getElementById("duzenleTarih").value = personel.baslangicTarihi || "";
+      document.getElementById("duzenleMaas").value = personel.maas !== null ? personel.maas : "";
+      document.getElementById("duzenleDurum").value = personel.durum;
+
+      document.getElementById("duzenleModal").classList.add("acik");
+      document.getElementById("duzenleAd").focus();
+    }
+
+    function modalKapat() {
+      document.getElementById("duzenleModal").classList.remove("acik");
+    }
+
+    function modalArkaPlanTikla(event) {
+      if (event.target.id === "duzenleModal") {
+        modalKapat();
+      }
+    }
+
+    function duzenlemeKaydet(event) {
+      event.preventDefault();
+
+      const id = Number(document.getElementById("duzenleId").value);
+      const ad = document.getElementById("duzenleAd").value.trim();
+      const departman = document.getElementById("duzenleDepartman").value.trim();
+
+      if (!ad || !departman) {
+        bildirimGoster("Ad Soyad ve Departman boş bırakılamaz.");
+        return;
+      }
+
+      const guncel = personelNormalize({
+        id,
+        ad,
+        departman,
+        unvan: document.getElementById("duzenleUnvan").value,
+        eposta: document.getElementById("duzenleEposta").value,
+        baslangicTarihi: document.getElementById("duzenleTarih").value,
+        maas: document.getElementById("duzenleMaas").value,
+        durum: document.getElementById("duzenleDurum").value
+      });
+
+      personeller = personeller.map(p => (p.id === id ? guncel : p));
+
+      kaydet();
+      departmanSecenekleriniGuncelle();
+      tabloyuCiz();
+      modalKapat();
+      bildirimGoster(`${ad} bilgileri güncellendi.`);
+    }
+
+    function sirala(alan) {
+      if (siralama.alan === alan) {
+        siralama.yon = siralama.yon === "asc" ? "desc" : "asc";
+      } else {
+        siralama.alan = alan;
+        siralama.yon = "asc";
+      }
+      tabloyuCiz();
+    }
+
+    function filtreleriTemizle() {
+      document.getElementById("aramaInput").value = "";
+      document.getElementById("departmanFiltre").value = "Hepsi";
+      document.getElementById("durumFiltre").value = "Hepsi";
+      tabloyuCiz();
+    }
+
+    function departmanSecenekleriniGuncelle() {
+      const filtreSelect = document.getElementById("departmanFiltre");
+      const datalist = document.getElementById("departmanOnerileri");
+      const seciliDeger = filtreSelect.value;
+
+      const departmanlar = [...new Set(personeller.map(p => p.departman).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "tr"));
+
+      filtreSelect.innerHTML = `<option value="Hepsi">Tüm Departmanlar</option>` +
+        departmanlar.map(d => `<option value="${guvenliMetin(d)}">${guvenliMetin(d)}</option>`).join("");
+
+      if (departmanlar.includes(seciliDeger)) {
+        filtreSelect.value = seciliDeger;
+      }
+
+      datalist.innerHTML = departmanlar
+        .map(d => `<option value="${guvenliMetin(d)}"></option>`)
+        .join("");
+    }
+
+    function istatistikleriGuncelle() {
+      const departmanSayisi = new Set(personeller.map(p => p.departman).filter(Boolean)).size;
+      const maasliPersoneller = personeller.filter(p => p.maas !== null && !isNaN(p.maas));
+      const toplamMaas = maasliPersoneller.reduce((acc, p) => acc + p.maas, 0);
+      const ortalamaMaas = maasliPersoneller.length > 0 ? Math.round(toplamMaas / maasliPersoneller.length) : 0;
+
+      document.getElementById("statToplam").textContent = personeller.length;
+      document.getElementById("statDepartmanSayisi").textContent = `${departmanSayisi} departman`;
+      document.getElementById("statAktif").textContent = personeller.filter(p => p.durum === "Aktif").length;
+      document.getElementById("statUzaktan").textContent = personeller.filter(p => p.durum === "Uzaktan").length;
+      document.getElementById("statIzinli").textContent = personeller.filter(p => p.durum === "İzinli").length;
+
+      document.getElementById("statToplamMaas").textContent = paraFormatla(toplamMaas);
+      document.getElementById("statOrtalamaMaas").textContent = maaslarGizli
+        ? "Ort: ••••••"
+        : `Ort: ${paraFormatla(ortalamaMaas)}`;
+    }
+
+    function siralamaOklariniGuncelle() {
+      ["ad", "departman", "unvan", "baslangicTarihi", "maas", "durum"].forEach(alan => {
+        const el = document.getElementById(`ok-${alan}`);
+        if (!el) return;
+        if (siralama.alan === alan) {
+          el.textContent = siralama.yon === "asc" ? "▲" : "▼";
+        } else {
+          el.textContent = "⇅";
+        }
+      });
+    }
+
+    function durumSinifi(durum) {
+      if (durum === "Aktif") return "aktif";
+      if (durum === "Uzaktan") return "uzaktan";
+      return "izinli";
+    }
+
+    function suzulmusPersoneller() {
+      const arama = document.getElementById("aramaInput").value.toLocaleLowerCase("tr-TR").trim();
+      const seciliDep = document.getElementById("departmanFiltre").value;
+      const seciliDurum = document.getElementById("durumFiltre").value;
+
+      const suzulenler = personeller.filter(p => {
+        const aramaEslesme = !arama ||
+          p.ad.toLocaleLowerCase("tr-TR").includes(arama) ||
+          p.departman.toLocaleLowerCase("tr-TR").includes(arama) ||
+          p.unvan.toLocaleLowerCase("tr-TR").includes(arama) ||
+          p.eposta.toLocaleLowerCase("tr-TR").includes(arama);
+
+        const depEslesme = seciliDep === "Hepsi" || p.departman === seciliDep;
+        const durumEslesme = seciliDurum === "Hepsi" || p.durum === seciliDurum;
+
+        return aramaEslesme && depEslesme && durumEslesme;
+      });
+
+      suzulenler.sort((a, b) => {
+        let sonuc = 0;
+
+        if (siralama.alan === "maas") {
+          const aBos = a.maas === null;
+          const bBos = b.maas === null;
+          if (aBos && bBos) return 0;
+          if (aBos) return 1;
+          if (bBos) return -1;
+          sonuc = a.maas - b.maas;
+        } else if (siralama.alan === "baslangicTarihi") {
+          const aBos = !a.baslangicTarihi;
+          const bBos = !b.baslangicTarihi;
+          if (aBos && bBos) return 0;
+          if (aBos) return 1;
+          if (bBos) return -1;
+          sonuc = a.baslangicTarihi.localeCompare(b.baslangicTarihi);
+        } else {
+          const degerA = (a[siralama.alan] || "").toString();
+          const degerB = (b[siralama.alan] || "").toString();
+          sonuc = degerA.localeCompare(degerB, "tr", { sensitivity: "base" });
+        }
+
+        return siralama.yon === "asc" ? sonuc : -sonuc;
+      });
+
+      return suzulenler;
+    }
+
+    function tabloyuCiz() {
+      const tablo = document.getElementById("personelTablosu");
+      const sonucMetni = document.getElementById("sonucMetni");
+
+      istatistikleriGuncelle();
+      siralamaOklariniGuncelle();
+
+      const liste = suzulmusPersoneller();
+      sonucMetni.textContent = `Gösterilen: ${liste.length} / ${personeller.length} personel`;
+
+      if (liste.length === 0) {
+        tablo.innerHTML = `
+          <tr>
+            <td colspan="7" class="bos-durum">Arama veya filtre kriterlerine uygun personel bulunamadı.</td>
+          </tr>
+        `;
+        return;
+      }
+
+      tablo.innerHTML = liste.map(p => {
+        const sinif = durumSinifi(p.durum);
+        const renk = avatarRengi(p.ad);
+        const epostaSatiri = p.eposta
+          ? `<div class="personel-alt">${guvenliMetin(p.eposta)}</div>`
+          : "";
+
+        const tarihMetni = tarihFormatla(p.baslangicTarihi);
+        const kidemMetni = kidemHesapla(p.baslangicTarihi);
+        const tarihHucre = tarihMetni
+          ? `<div class="tarih-ana">${tarihMetni}</div><div class="tarih-kidem">${guvenliMetin(kidemMetni)}</div>`
+          : `<span style="color: var(--text-muted)">—</span>`;
+
+        const maasHucre = p.maas !== null
+          ? `<span class="maas-deger">${guvenliMetin(paraFormatla(p.maas))}</span>`
+          : `<span style="color: var(--text-muted)">—</span>`;
+
+        return `
+          <tr>
+            <td>
+              <div class="personel-hucre">
+                <div class="avatar" style="background-color: ${renk}">${guvenliMetin(basHarfler(p.ad))}</div>
+                <div>
+                  <div class="personel-ad">${guvenliMetin(p.ad)}</div>
+                  ${epostaSatiri}
+                </div>
+              </div>
+            </td>
+            <td><span class="departman-etiket">${guvenliMetin(p.departman)}</span></td>
+            <td>${p.unvan ? guvenliMetin(p.unvan) : '<span style="color: var(--text-muted)">—</span>'}</td>
+            <td>${tarihHucre}</td>
+            <td>${maasHucre}</td>
+            <td>
+              <span class="durum ${sinif}" onclick="durumDegistir(${p.id})" title="Durumu değiştirmek için tıkla">
+                <span class="durum-nokta"></span>
+                ${guvenliMetin(p.durum)}
+              </span>
+            </td>
+            <td>
+              <div class="islem-grubu">
+                <button class="btn-duzenle" onclick="duzenleAc(${p.id})">Düzenle</button>
+                <button class="btn-sil" onclick="personelSil(${p.id})">Sil</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function maasButonunuGuncelle() {
+      document.getElementById("maasGizleBtn").textContent = maaslarGizli ? "Maaşları Göster" : "Maaşları Gizle";
+    }
+
+    function maasGorunurlukDegistir() {
+      maaslarGizli = !maaslarGizli;
+      localStorage.setItem("maaslarGizli", String(maaslarGizli));
+      maasButonunuGuncelle();
+      tabloyuCiz();
+    }
+
+    function csvDisaAktar() {
+      const liste = suzulmusPersoneller();
+      if (liste.length === 0) {
+        bildirimGoster("Dışa aktarılacak personel bulunamadı.");
+        return;
+      }
+
+      const basliklar = ["Ad Soyad", "Departman", "Ünvan", "E-posta", "İşe Giriş Tarihi", "Maaş (TL)", "Durum"];
+      const satirlar = liste.map(p => [
+        p.ad,
+        p.departman,
+        p.unvan,
+        p.eposta,
+        tarihFormatla(p.baslangicTarihi),
+        p.maas !== null ? p.maas : "",
+        p.durum
+      ]);
+
+      const csvHucre = deger => `"${String(deger ?? "").replace(/"/g, '""')}"`;
+      const icerik = "\uFEFF" + [basliklar, ...satirlar].map(s => s.map(csvHucre).join(";")).join("\r\n");
+
+      const blob = new Blob([icerik], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `personel-listesi-${bugunIso()}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+
+      bildirimGoster("CSV dosyası indirildi.");
+    }
+
+    function bugunIso() {
+      const d = new Date();
+      const yil = d.getFullYear();
+      const ay = String(d.getMonth() + 1).padStart(2, "0");
+      const gun = String(d.getDate()).padStart(2, "0");
+      return `${yil}-${ay}-${gun}`;
+    }
+
+    function jsonYedekle() {
+      const yedek = {
+        versiyon: 1,
+        tarih: new Date().toISOString(),
+        personeller
+      };
+
+      const blob = new Blob([JSON.stringify(yedek, null, 2)], { type: "application/json;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `personel-yedek-${bugunIso()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+
+      bildirimGoster(`${personeller.length} kayıt JSON olarak yedeklendi.`);
+    }
+
+    function jsonIceAktar(event) {
+      const dosya = event.target.files[0];
+      event.target.value = "";
+      if (!dosya) return;
+
+      const okuyucu = new FileReader();
+      okuyucu.onload = e => {
+        try {
+          const icerik = JSON.parse(e.target.result);
+          const hamListe = Array.isArray(icerik)
+            ? icerik
+            : Array.isArray(icerik?.personeller)
+              ? icerik.personeller
+              : null;
+
+          if (!hamListe) {
+            bildirimGoster("Geçersiz JSON formatı. Personel listesi bulunamadı.");
+            return;
+          }
+
+          const gecerliKayitlar = hamListe
+            .map((p, idx) => personelNormalize(p, idx))
+            .filter(p => p.ad && p.departman);
+
+          if (gecerliKayitlar.length === 0) {
+            bildirimGoster("Dosyada içe aktarılacak geçerli personel kaydı yok.");
+            return;
+          }
+
+          // Çakışan ID varsa benzersiz hale getir
+          const kullanilanIdler = new Set();
+          gecerliKayitlar.forEach((p, idx) => {
+            if (kullanilanIdler.has(p.id)) {
+              p.id = Date.now() + idx;
+            }
+            kullanilanIdler.add(p.id);
+          });
+
+          const oncekiListe = [...personeller];
+          personeller = gecerliKayitlar;
+          kaydet();
+          departmanSecenekleriniGuncelle();
+          tabloyuCiz();
+
+          bildirimGoster(`${gecerliKayitlar.length} personel başarıyla içe aktarıldı.`, () => {
+            personeller = oncekiListe;
+            kaydet();
+            departmanSecenekleriniGuncelle();
+            tabloyuCiz();
+            bildirimGoster("Önceki liste geri yüklendi.");
+          });
+        } catch (err) {
+          bildirimGoster("JSON dosyası okunamadı. Lütfen geçerli bir yedek dosyası seçin.");
+        }
+      };
+
+      okuyucu.readAsText(dosya, "UTF-8");
+    }
+
+    function temaYukle() {
+      const karanlik = localStorage.getItem("tema") === "dark";
+      document.body.classList.toggle("dark", karanlik);
+      document.getElementById("temaBtn").textContent = karanlik ? "Aydınlık Mod" : "Karanlık Mod";
+    }
+
+    function temaDegistir() {
+      const karanlik = !document.body.classList.contains("dark");
+      document.body.classList.toggle("dark", karanlik);
+      localStorage.setItem("tema", karanlik ? "dark" : "light");
+      document.getElementById("temaBtn").textContent = karanlik ? "Aydınlık Mod" : "Karanlık Mod";
+    }
+
+    // ESC tuşu ile düzenleme modalını kapat
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") modalKapat();
+    });
+
+    temaYukle();
+    maasButonunuGuncelle();
+    departmanSecenekleriniGuncelle();
+    tabloyuCiz();
+  </script>
+
+</body>
+</html>
